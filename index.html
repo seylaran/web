@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI-день для психологов — Дмитрий Куранов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+  /* =====================================================
+     RESET & TOKENS
+  ===================================================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#FAFAFA; --white:#fff; --text:#1E293B; --text2:#334155;
+    --muted:#64748B; --quiet:#94A3B8;
+    --dark:#0F172A; --orange:#F97316; --orange2:#FB923C;
+    --purple:#7C3AED; --blue:#3B82F6; --red:#EF4444;
+    --bp:rgba(196,181,253,0.42); --bb:rgba(147,197,253,0.38);
+    --bpc:rgba(254,215,170,0.42); --by:rgba(253,230,138,0.38);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Space Grotesk',sans-serif;
+    background:var(--bg); color:var(--text);
+    overflow-x:hidden; font-size:16px; line-height:1.65;
+    padding-top:64px; padding-bottom:80px;
+  }
+  @media(min-width:768px){body{padding-bottom:0}}
+
+  /* =====================================================
+     SCROLL PROGRESS
+  ===================================================== */
+  #prog{
+    position:fixed;top:0;left:0;height:3px;width:0%;
+    background:linear-gradient(90deg,var(--purple),var(--blue),#FED7AA);
+    z-index:10001; transition:width .1s linear;
+    border-radius:0 2px 2px 0;
+  }
+
+  /* =====================================================
+     NOISE LAYER
+  ===================================================== */
+  .noise{
+    position:fixed;inset:0;pointer-events:none;z-index:9997;
+    opacity:.12;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat:repeat;background-size:180px 180px;
+  }
+
+  /* =====================================================
+     CURSOR GLOW — desktop only
+  ===================================================== */
+  #cglow{
+    display:none;position:fixed;pointer-events:none;z-index:9996;
+    width:480px;height:480px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 70%);
+    transform:translate(-50%,-50%);
+    transition:left .06s ease,top .06s ease;
+  }
+  @media(pointer:fine){#cglow{display:block}}
+
+  /* =====================================================
+     GLOBAL BLOBS (fixed, behind everything)
+  ===================================================== */
+  .blobs-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-blob{position:absolute;border-radius:50%}
+  .bb1{width:700px;height:700px;background:var(--bp);filter:blur(160px);
+       top:-200px;left:-200px;animation:bf1 28s ease-in-out infinite}
+  .bb2{width:600px;height:600px;background:var(--bb);filter:blur(150px);
+       top:40%;right:-180px;animation:bf2 34s ease-in-out infinite}
+  .bb3{width:500px;height:500px;background:var(--bpc);filter:blur(140px);
+       bottom:15%;left:5%;animation:bf3 26s ease-in-out infinite}
+  .bb4{width:420px;height:420px;background:var(--by);filter:blur(130px);
+       bottom:-80px;right:15%;animation:bf1 32s ease-in-out infinite 6s}
+  @keyframes bf1{0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(38px,-28px) scale(1.08)}
+    66%{transform:translate(-22px,36px) scale(.94)}}
+  @keyframes bf2{0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(-32px,24px) scale(1.06)}
+    66%{transform:translate(28px,-38px) scale(.96)}}
+  @keyframes bf3{0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(28px,-22px) scale(1.05)}}
+
+  /* =====================================================
+     GLASSMORPHISM SYSTEM
+  ===================================================== */
+  .gl{background:rgba(255,255,255,.55);backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.5);
+      border-radius:24px;box-shadow:0 8px 32px rgba(0,0,0,.06)}
+  .gl-lt{background:rgba(255,255,255,.38);backdrop-filter:blur(16px);
+         -webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.4);
+         border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+  .gl-hv{background:rgba(255,255,255,.68);backdrop-filter:blur(32px);
+         -webkit-backdrop-filter:blur(32px);border:1px solid rgba(255,255,255,.55);
+         border-radius:28px;box-shadow:0 12px 48px rgba(0,0,0,.08)}
+
+  /* =====================================================
+     LAYOUT
+  ===================================================== */
+  .wrap{width:100%;max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  section{position:relative;z-index:1;padding:80px 0}
+
+  /* =====================================================
+     TYPOGRAPHY
+  ===================================================== */
+  .lbl{font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--quiet)}
+  h1{font-size:48px;font-weight:700;line-height:1.08;letter-spacing:-1.5px;color:var(--text)}
+  h2{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-1px;color:var(--text)}
+  .body-lg{font-size:18px;color:var(--text2);line-height:1.7}
+  .body-sm{font-size:13px;color:var(--quiet);line-height:1.55}
+  .grad-txt{
+    background:linear-gradient(130deg,var(--purple),var(--blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
+  }
+  .price-old{text-decoration:line-through;color:var(--red);font-size:13px;font-weight:500}
+
+  /* =====================================================
+     BUTTONS
+  ===================================================== */
+  .btn{
+    display:inline-block;padding:20px 32px;min-height:64px;
+    border:none;border-radius:16px;font-family:'Space Grotesk',sans-serif;
+    font-size:17px;font-weight:700;cursor:pointer;text-decoration:none;
+    text-align:center;transition:transform .22s ease,box-shadow .22s ease;
+    position:relative;z-index:2;line-height:1.2;
+  }
+  .btn-w{display:block;width:100%}
+  .btn-dk{background:var(--dark);color:#fff;box-shadow:0 4px 20px rgba(15,23,42,.18)}
+  .btn-dk:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(15,23,42,.28)}
+  .btn-vip{background:linear-gradient(135deg,var(--orange),var(--orange2));
+           color:#fff;box-shadow:0 4px 20px rgba(249,115,22,.28)}
+  .btn-vip:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(249,115,22,.4)}
+  .btn-ghost{background:transparent;color:var(--dark);
+             border:2px solid rgba(15,23,42,.18)}
+  .btn-ghost:hover{border-color:var(--dark);transform:translateY(-2px);background:rgba(15,23,42,.03)}
+
+  /* =====================================================
+     REVEAL ANIMATIONS
+  ===================================================== */
+  .fi{opacity:0;transform:translateY(40px);
+      transition:opacity .7s cubic-bezier(.25,.1,.25,1),
+                 transform .7s cubic-bezier(.25,.1,.25,1)}
+  .fi.vis{opacity:1;transform:translateY(0)}
+  .fi-sc{opacity:0;transform:translateY(32px) scale(.96);
+         transition:opacity .7s ease,transform .7s ease}
+  .fi-sc.vis{opacity:1;transform:translateY(0) scale(1)}
+  [data-d="1"]{transition-delay:.10s}[data-d="2"]{transition-delay:.20s}
+  [data-d="3"]{transition-delay:.30s}[data-d="4"]{transition-delay:.40s}
+  [data-d="5"]{transition-delay:.50s}[data-d="6"]{transition-delay:.60s}
+
+  /* =====================================================
+     STICKY HEADER
+  ===================================================== */
+  .hdr{
+    position:fixed;top:0;left:0;right:0;z-index:9000;
+    padding:14px 24px;
+    background:rgba(250,250,250,.82);
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border-bottom:1px solid rgba(255,255,255,.55);
+    display:flex;align-items:center;justify-content:space-between;
+    transition:padding .3s ease,background .3s ease;
+  }
+  .hdr.sh{padding:9px 24px;background:rgba(250,250,250,.92)}
+  .hdr-logo{font-size:15px;font-weight:700;color:var(--dark);text-decoration:none;letter-spacing:-.02em}
+  .hdr-btn{
+    background:var(--dark);color:#fff;font-size:13px;font-weight:600;
+    padding:8px 18px;border-radius:100px;text-decoration:none;
+    display:flex;align-items:center;gap:5px;white-space:nowrap;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .hdr-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(15,23,42,.25)}
+
+  /* =====================================================
+     STICKY BOTTOM BAR — mobile
+  ===================================================== */
+  .sbar{
+    position:fixed;bottom:0;left:0;right:0;z-index:8999;
+    padding:12px 20px 16px;
+    background:rgba(250,250,250,.92);backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.5);
+    box-shadow:0 -4px 28px rgba(0,0,0,.07);
+    transform:translateY(100%);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .sbar.on{transform:translateY(0)}
+  .sbar-btn{
+    display:block;width:100%;padding:15px;text-align:center;
+    background:var(--dark);color:#fff;font-size:16px;font-weight:700;
+    border-radius:14px;text-decoration:none;
+    box-shadow:0 4px 20px rgba(15,23,42,.2);
+  }
+  .sbar-note{font-size:12px;color:var(--quiet);text-align:center;margin-top:6px}
+  @media(min-width:768px){.sbar{display:none}}
+
+  /* =====================================================
+     HERO
+  ===================================================== */
+  .hero{
+    min-height:calc(100svh - 64px);
+    display:flex;flex-direction:column;
+    justify-content:center;padding:40px 24px 60px;overflow:visible;
+  }
+  .hero-in{
+    position:relative;z-index:1;
+    max-width:1100px;margin:0 auto;width:100%;
+    display:flex;flex-direction:column;gap:32px;
+  }
+  .hero-photo-col{display:flex;justify-content:center;align-items:center}
+
+  /* Circle photo */
+  .circle-wrap{position:relative;width:240px;height:240px;flex-shrink:0}
+  .circle-border{
+    position:absolute;inset:-3px;border-radius:50%;
+    background:linear-gradient(135deg,var(--purple),var(--blue),#FED7AA);z-index:0;
+  }
+  .circle-in{
+    position:relative;z-index:1;width:100%;height:100%;
+    border-radius:50%;overflow:hidden;
+    box-shadow:0 8px 40px rgba(124,58,237,.18);
+  }
+  .ph-box{
+    width:100%;height:100%;
+    background:linear-gradient(135deg,rgba(196,181,253,.35),rgba(147,197,253,.35));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;font-size:12px;font-weight:600;color:var(--muted);
+    letter-spacing:.06em;text-transform:uppercase;
+  }
+  .ph-box .ico{font-size:40px}
+
+  /* Hero text */
+  .hero-txt .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+  .ey-dot{width:6px;height:6px;border-radius:50%;background:var(--purple)}
+  .hero h1{margin-bottom:14px}
+  .hero-sub{font-size:17px;color:var(--muted);margin-bottom:24px;max-width:460px}
+  .hero-sub strong{color:var(--text);font-weight:600}
+
+  /* Pill badges */
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:8px 14px;border-radius:100px;
+    background:rgba(255,255,255,.75);backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.55);
+    font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;
+  }
+
+  /* =====================================================
+     MARQUEE
+  ===================================================== */
+  .mq{
+    overflow:hidden;padding:18px 0;position:relative;z-index:1;
+    border-top:1px solid rgba(0,0,0,.05);border-bottom:1px solid rgba(0,0,0,.05);
+  }
+  .mq-track{display:flex;width:max-content;animation:mq-go 32s linear infinite}
+  .mq-inner{
+    display:flex;align-items:center;gap:36px;padding-right:36px;
+    font-size:12px;font-weight:500;letter-spacing:3.5px;text-transform:uppercase;
+    color:#CBD5E1;white-space:nowrap;
+  }
+  .mq-dot{color:var(--purple);font-size:16px}
+  @keyframes mq-go{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* =====================================================
+     BENEFITS
+  ===================================================== */
+  .ben-hdr{padding:0 24px;margin-bottom:36px}
+  .ben-hdr h2{margin-top:6px}
+
+  .ben-grid{
+    padding:0 24px;display:grid;
+    grid-template-columns:1fr;gap:12px;
+  }
+  .bc{padding:24px;transition:transform .3s,box-shadow .3s;cursor:default}
+  .bc:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 20px 56px rgba(0,0,0,.11)}
+  .bc-em{font-size:36px;margin-bottom:14px;display:block}
+  .bc-title{font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.3}
+  .bc-body{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* =====================================================
+     PRICING
+  ===================================================== */
+  .pr-hdr{padding:0 24px;margin-bottom:36px}
+  .pr-hdr h2{margin-top:6px}
+
+  .pr-asym{padding:0 24px;display:flex;flex-direction:column;gap:16px}
+
+  /* Standard card */
+  .pc-std{padding:28px 24px}
+  .pc-name{font-size:22px;font-weight:700;margin-bottom:8px}
+  .pc-desc{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.55}
+  .pc-prow{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .big-price{
+    font-size:52px;font-weight:700;letter-spacing:-2px;line-height:1;color:var(--dark);
+  }
+  .pc-sched{font-size:12px;color:var(--quiet);margin-bottom:24px;line-height:1.75}
+
+  /* VIP card */
+  .vip-ring{
+    padding:2px;border-radius:30px;
+    background:linear-gradient(135deg,var(--orange),#FBBF24);
+    box-shadow:0 8px 40px rgba(249,115,22,.22);
+  }
+  .vip-ring .pc-vip{border-radius:28px!important;border:none!important}
+  .pc-vip{padding:32px 28px}
+  .pc-vip .pc-name{font-size:26px}
+  .pc-vip .big-price{font-size:64px}
+  .vip-badge{
+    display:inline-block;background:linear-gradient(135deg,var(--orange),var(--orange2));
+    color:#fff;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    padding:5px 14px;border-radius:20px;margin-bottom:14px;
+  }
+
+  /* =====================================================
+     MORE LINK
+  ===================================================== */
+  .more-sec{padding:80px 0}
+
+  /* =====================================================
+     FOOTER
+  ===================================================== */
+  footer{padding:40px 24px;position:relative;z-index:1;border-top:1px solid rgba(0,0,0,.06)}
+  .ft-links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
+  .ft-links a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s}
+  .ft-links a:hover{color:var(--text)}
+  .ft-copy{font-size:13px;color:var(--quiet)}
+
+  /* =====================================================
+     RESPONSIVE — 640+
+  ===================================================== */
+  @media(min-width:640px){
+    .ben-grid{grid-template-columns:repeat(2,1fr)}
+    .bc-feat{grid-column:span 2}
+    .pr-asym{flex-direction:row;align-items:flex-start}
+    .pc-std-w{flex:0 0 44%}
+    .pc-vip-w{flex:0 0 56%}
+  }
+  /* =====================================================
+     RESPONSIVE — 1024+
+  ===================================================== */
+  @media(min-width:1024px){
+    section{padding:120px 0}
+    h1{font-size:64px}
+    h2{font-size:42px}
+    .hero-in{flex-direction:row;align-items:center;gap:64px}
+    .hero-txt{order:1;flex:1}
+    .hero-photo-col{order:2;flex-shrink:0}
+    .circle-wrap{width:320px;height:320px}
+    .ben-grid{grid-template-columns:repeat(3,1fr)}
+    .bc-feat{grid-column:span 1}
+    .pc-std-w{flex:0 0 40%}
+    .pc-vip-w{flex:0 0 60%}
+    .pc-vip .big-price{font-size:80px}
+  }
+  </style>
+</head>
+<body>
+
+<!-- Scroll progress -->
+<div id="prog"></div>
+<!-- Noise -->
+<div class="noise" aria-hidden="true"></div>
+<!-- Cursor glow -->
+<div id="cglow" aria-hidden="true"></div>
+<!-- Global floating blobs -->
+<div class="blobs-bg" aria-hidden="true">
+  <div class="bg-blob bb1"></div><div class="bg-blob bb2"></div>
+  <div class="bg-blob bb3"></div><div class="bg-blob bb4"></div>
+</div>
+
+<!-- ── STICKY HEADER ──────────────────────── -->
+<header class="hdr" id="hdr">
+  <a href="index.html" class="hdr-logo">AI-день</a>
+  <a href="#buy" class="hdr-btn">5&nbsp;000&nbsp;₽ →</a>
+</header>
+
+<!-- ── STICKY BOTTOM BAR (mobile) ────────── -->
+<div class="sbar" id="sbar">
+  <a href="#buy" class="sbar-btn">Занять место — 5&nbsp;000&nbsp;₽</a>
+  <p class="sbar-note">7 мая · Онлайн · Запись всем участницам</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-in">
+
+    <div class="hero-photo-col fi">
+      <div class="circle-wrap">
+        <div class="circle-border"></div>
+        <div class="circle-in">
+          <div class="ph-box">
+            <span class="ico">📸</span>
+            <span>Фото спикера</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-txt">
+      <div class="eyebrow fi" data-d="1">
+        <div class="ey-dot"></div>
+        <span class="lbl">Практикум для психологов</span>
+      </div>
+
+      <h1 class="fi" data-d="2">
+        Нейросеть не заменит <span class="grad-txt">психолога.</span><br>
+        Но психолог с нейросетью заменит того, кто без неё.
+      </h1>
+
+      <p class="hero-sub fi" data-d="3">
+        <strong>AI-день с Дмитрием Курановым</strong> — полноценный практикум для психологов, психотерапевтов и коучей
+      </p>
+
+      <div class="pills fi" data-d="4">
+        <span class="pill">📅 7 мая (среда)</span>
+        <span class="pill">⏱ 5 часов</span>
+        <span class="pill">🌐 Онлайн</span>
+        <span class="pill">💰 <span class="price-old">14&nbsp;990&nbsp;₽</span>&nbsp;→ <strong>5&nbsp;000&nbsp;₽</strong></span>
+      </div>
+
+      <div class="fi" data-d="5" id="buy" style="max-width:400px;">
+        <a href="#" class="btn btn-dk btn-w">Занять место — 5&nbsp;000&nbsp;₽</a>
+        <p class="body-sm" style="text-align:center;margin-top:8px;">Запись в подарок всем участницам</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MARQUEE ────────────────────────────── -->
+<div class="mq" aria-hidden="true">
+  <div class="mq-track">
+    <div class="mq-inner">
+      <span>AI-ДЕНЬ</span><span class="mq-dot">·</span>
+      <span>7 МАЯ</span><span class="mq-dot">·</span>
+      <span>ОНЛАЙН</span><span class="mq-dot">·</span>
+      <span>5 ЧАСОВ</span><span class="mq-dot">·</span>
+      <span>ДЛЯ ПСИХОЛОГОВ</span><span class="mq-dot">·</span>
+      <span>ДМИТРИЙ КУРАНОВ</span><span class="mq-dot">·</span>
+      <span>10 БОНУСОВ</span><span class="mq-dot">·</span>
+      <span>LIVE-ПРАКТИКА</span><span class="mq-dot">·</span>
+    </div>
+    <div class="mq-inner" aria-hidden="true">
+      <span>AI-ДЕНЬ</span><span class="mq-dot">·</span>
+      <span>7 МАЯ</span><span class="mq-dot">·</span>
+      <span>ОНЛАЙН</span><span class="mq-dot">·</span>
+      <span>5 ЧАСОВ</span><span class="mq-dot">·</span>
+      <span>ДЛЯ ПСИХОЛОГОВ</span><span class="mq-dot">·</span>
+      <span>ДМИТРИЙ КУРАНОВ</span><span class="mq-dot">·</span>
+      <span>10 БОНУСОВ</span><span class="mq-dot">·</span>
+      <span>LIVE-ПРАКТИКА</span><span class="mq-dot">·</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     BENEFITS
+══════════════════════════════════════════ -->
+<section>
+  <div class="ben-hdr">
+    <span class="lbl fi">Результат за один день</span>
+    <h2 class="fi" data-d="1">За один день вы:</h2>
+  </div>
+
+  <div class="ben-grid">
+    <div class="bc gl bc-feat fi-sc" data-d="1">
+      <span class="bc-em">⚡</span>
+      <div class="bc-title">Подготовка к сессии — не за 40 минут, а за 7</div>
+      <div class="bc-body">AI соберёт гипотезы, план и интервенции за вас</div>
+    </div>
+    <div class="bc gl fi-sc" data-d="2">
+      <span class="bc-em">🔍</span>
+      <div class="bc-title">Транскрипции сессий с инсайтами</div>
+      <div class="bc-body">AI найдёт паттерны, которые вы не заметили. Готовый материал для супервизии — за минуты</div>
+    </div>
+    <div class="bc gl fi-sc" data-d="3">
+      <span class="bc-em">✍️</span>
+      <div class="bc-title">Пост в Telegram — 10 минут вместо 3 часов</div>
+      <div class="bc-body">И он звучит как вы, а не как ChatGPT</div>
+    </div>
+    <div class="bc gl fi-sc" data-d="1">
+      <span class="bc-em">🏃</span>
+      <div class="bc-title">AI на бегу — 10+ часов в неделю назад</div>
+      <div class="bc-body">Питание, расписание, письма, планы</div>
+    </div>
+    <div class="bc gl fi-sc" data-d="2">
+      <span class="bc-em">📈</span>
+      <div class="bc-title">Клиенты через контент</div>
+      <div class="bc-body">Контент-план, темы, тексты. Без танцев в reels и без выгорания</div>
+    </div>
+    <div class="bc gl fi-sc" data-d="3">
+      <span class="bc-em">🗺️</span>
+      <div class="bc-title">Готовый план на 30 дней</div>
+      <div class="bc-body">Не конспект, а маршрут: что внедрять завтра, что через неделю, что через месяц</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PRICING
+══════════════════════════════════════════ -->
+<section>
+  <div class="pr-hdr">
+    <span class="lbl fi">Выберите формат</span>
+    <h2 class="fi" data-d="1">Выберите свой формат</h2>
+  </div>
+
+  <div class="pr-asym">
+
+    <!-- Standard -->
+    <div class="pc-std-w fi" data-d="1">
+      <div class="pc-std gl">
+        <div style="font-size:30px;margin-bottom:12px">⭐</div>
+        <div class="pc-name">AI-день</div>
+        <div class="pc-desc">5-часовой практикум + запись + 10 бонусных материалов</div>
+        <div class="pc-prow">
+          <span class="price-old">14&nbsp;990&nbsp;₽</span>
+          <span class="big-price" data-count="5000">5&nbsp;000&nbsp;₽</span>
+        </div>
+        <div class="pc-sched">до 20.04 — 5&nbsp;000&nbsp;₽ · до 30.04 — 6&nbsp;990&nbsp;₽ · до 6.05 — 8&nbsp;990&nbsp;₽</div>
+        <a href="#" class="btn btn-dk btn-w">Купить AI-день — 5&nbsp;000&nbsp;₽</a>
+      </div>
+    </div>
+
+    <!-- VIP -->
+    <div class="pc-vip-w fi" data-d="2">
+      <div class="vip-ring">
+        <div class="pc-vip gl-hv">
+          <div class="vip-badge">🔥 VIP</div>
+          <div class="pc-name">VIP: «AI Next Level»</div>
+          <div class="pc-desc">AI-день + 3-недельный марафон после (визуал, видео, персональная AI-стратегия, 3 созвона, чат, домашние задания)</div>
+          <div class="pc-prow">
+            <span class="big-price" data-count="35000">35&nbsp;000&nbsp;₽</span>
+          </div>
+          <div class="pc-sched" style="min-height:42px">&nbsp;</div>
+          <a href="#" class="btn btn-vip btn-w">Купить VIP — 35&nbsp;000&nbsp;₽</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     MORE LINK
+══════════════════════════════════════════ -->
+<section class="more-sec">
+  <div class="wrap" style="text-align:center">
+    <p class="body-lg fi" style="color:var(--muted);max-width:460px;margin:0 auto 24px">
+      Хотите узнать подробнее? Программа, спикер, бонусы и ответы на все вопросы →
+    </p>
+    <div class="fi" data-d="1" style="max-width:360px;margin:0 auto">
+      <a href="full.html" class="btn btn-ghost btn-w">Перейти на полную версию</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────── -->
+<footer>
+  <div class="ft-links">
+    <a href="#">Оферта</a>
+    <a href="#">Политика конфиденциальности</a>
+    <a href="https://t.me/dimakuranov" target="_blank" rel="noopener">Telegram @dimakuranov</a>
+  </div>
+  <div class="ft-copy">© 2026 Дмитрий Куранов</div>
+</footer>
+
+<script>
+// ── Progress bar
+const prog=document.getElementById('prog');
+const hdr=document.getElementById('hdr');
+const sbar=document.getElementById('sbar');
+const heroEl=document.getElementById('hero');
+const cglow=document.getElementById('cglow');
+
+window.addEventListener('scroll',()=>{
+  const pct=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100;
+  prog.style.width=pct+'%';
+  hdr.classList.toggle('sh',window.scrollY>50);
+},{passive:true});
+
+// ── Sticky bar: show after hero
+const heroObs=new IntersectionObserver(([e])=>{
+  sbar.classList.toggle('on',!e.isIntersecting);
+},{threshold:0});
+heroObs.observe(heroEl);
+
+// ── Cursor glow
+document.addEventListener('mousemove',e=>{
+  cglow.style.left=e.clientX+'px';
+  cglow.style.top=e.clientY+'px';
+},{passive:true});
+
+// ── Hero parallax (desktop only)
+const photoCol=document.querySelector('.hero-photo-col');
+window.addEventListener('scroll',()=>{
+  if(window.innerWidth>=1024&&photoCol){
+    photoCol.style.transform=`translateY(${window.scrollY*.08}px)`;
+  }
+},{passive:true});
+
+// ── Reveal on scroll
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}
+  });
+},{threshold:.07,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.fi,.fi-sc').forEach(el=>io.observe(el));
+
+// ── Hero immediate reveal
+setTimeout(()=>{
+  document.querySelectorAll('.hero .fi,.hero .fi-sc').forEach((el,i)=>{
+    setTimeout(()=>el.classList.add('vis'),80+i*160);
+  });
+},60);
+
+// ── Counter animation on big prices
+function fmtRU(n){return n.toLocaleString('ru-RU')}
+function animCount(el,to){
+  const start=performance.now(),dur=1400;
+  const run=t=>{
+    const p=Math.min((t-start)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=fmtRU(Math.round(to*e))+' ₽';
+    if(p<1)requestAnimationFrame(run);
+  };
+  requestAnimationFrame(run);
+}
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const to=parseInt(e.target.dataset.count);
+      if(to)animCount(e.target,to);
+      countObs.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>countObs.observe(el));
+</script>
+</body>
+</html>
